@@ -1,80 +1,257 @@
+
 <!DOCTYPE html>
-<html>
-  <head>
-     <!-- Dokument Zeichensatz festlegen -->
-     <!-- Changed by h4d1ny -->
-     <!--<meta charset="UTF-8">-->
-    <meta charset="UTF-8" name="viewport" content="width=device-width, initial-scale=1">
-     <!-- Seitentitel -->
+<html lang="de">
+
+<head>
+    <!-- Grundeinstellungen der Webseite -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>UML-Klassenmodellierung</title>
-     <!-- PyScript CSS einbinden -->
-    <link rel="stylesheet" href="https://pyscript.net/releases/2024.2.1/core.css">
-     <!-- PyScript JavaScript einbinden -->
-    <script type="module" src="https://pyscript.net/releases/2024.2.1/core.js"></script>
-    <!-- Eigene CSS Datei -->
+
+    <!-- PyScript für die Ausführung von Python im Browser -->
+    <link
+        rel="stylesheet"
+        href="https://pyscript.net/releases/2024.2.1/core.css"
+    >
+    <script
+        type="module"
+        src="https://pyscript.net/releases/2024.2.1/core.js"
+    ></script>
+
+    <!-- Eigenes Design der Anwendung -->
     <link rel="stylesheet" href="styles.css">
-  </head>
+</head>
 
-  <body>
-    <!-- Hauptcontainer der Seite -->
+<body>
+    <!-- ==========================================
+         Hauptbereich der UML-Anwendung
+    =========================================== -->
     <div class="container">
-      <!-- Kopfbereich mit Titel und Steuerungen -->
-      <div class="header">
-        <h1>Klassenmodellierung</h1>
-        <!-- Steuerungsbuttons -->
-        <div class="controls">
-          <button id="resetSvg" class="btn btn-svg tooltip"><img src ="button/reset-svgrepo-com.svg" alt= "resetPosition" class = "button-icon"><span class="tooltiptext">Position zurücksetzen</span></button>
-          <button id="exportJson" class="btn btn-svg tooltip"><img src ="button/export-2-svgrepo-com.svg" alt= "exportJson" class = "button-icon"><span class="tooltiptext">JSON exportieren</span></button>
-          <button id="importJson" class="btn btn-svg tooltip"><img src ="button/import-2-svgrepo-com.svg" alt= "importJson" class = "button-icon"><span class="tooltiptext">JSON importieren</span></button>
-          <button id="bearbeitenModus" class="btn btn-svg tooltip"><img src ="button/pencil-svgrepo-com.svg" alt= "bearbeiten" class = "button-icon"><span class="tooltiptext">Bearbeitungsmodus</span></button>
-          <button id="ansichtmodus" class="btn btn-svg tooltip"><img src ="button/pencil-slash-svgrepo-com.svg" alt= "ansicht" class = "button-icon"><span class="tooltiptext">Ansichtsmodus</span></button>
-          <button id="toggleCode" class="btn btn-svg tooltip"><img src ="button/code-svgrepo-com.svg" alt= "PythoenCode" class = "button-icon"><span class="tooltiptext">Code ein/ausblenden</span></button>
-        </div>
-      </div>
-      <!-- Panels für UML Diagramm und Code -->
-      <div class="panels-container" id ="panelsContainer">
-        <!-- UML Diagramm Bereich -->
-        <div class="uml-diagram" id="umlDiagram"></div>
-        <!-- Generierter Python Code Bereich -->
-        <div class="panel code-panel" id="codePanel">
-          <div class="panel-header">Python Code</div>
-          <div class="panel-content">
-            <div class = "code-with-line-numbers">
-              <div class="code-container" id="codeContainer"></div>
+
+        <!-- Kopfbereich mit Titel und Steuerungsbuttons -->
+        <header class="header">
+            <h1>Klassenmodellierung</h1>
+
+            <div class="controls">
+
+                <!-- Position des UML-Diagramms zurücksetzen -->
+                <button
+                    type="button"
+                    id="resetSvg"
+                    class="btn btn-svg tooltip"
+                    aria-label="Position zurücksetzen"
+                >
+                    <img
+                        src="button/reset-svgrepo-com.svg"
+                        alt=""
+                        class="button-icon"
+                    >
+                    <span class="tooltiptext">Position zurücksetzen</span>
+                </button>
+
+                <!-- UML-Modell als JSON exportieren -->
+                <button
+                    type="button"
+                    id="exportJson"
+                    class="btn btn-svg tooltip"
+                    aria-label="JSON exportieren"
+                >
+                    <img
+                        src="button/export-2-svgrepo-com.svg"
+                        alt=""
+                        class="button-icon"
+                    >
+                    <span class="tooltiptext">JSON exportieren</span>
+                </button>
+
+                <!-- UML-Modell aus JSON importieren -->
+                <button
+                    type="button"
+                    id="importJson"
+                    class="btn btn-svg tooltip"
+                    aria-label="JSON importieren"
+                >
+                    <img
+                        src="button/import-2-svgrepo-com.svg"
+                        alt=""
+                        class="button-icon"
+                    >
+                    <span class="tooltiptext">JSON importieren</span>
+                </button>
+
+                <!-- Bearbeitungsmodus aktivieren -->
+                <button
+                    type="button"
+                    id="bearbeitenModus"
+                    class="btn btn-svg tooltip"
+                    aria-label="Bearbeitungsmodus"
+                >
+                    <img
+                        src="button/pencil-svgrepo-com.svg"
+                        alt=""
+                        class="button-icon"
+                    >
+                    <span class="tooltiptext">Bearbeitungsmodus</span>
+                </button>
+
+                <!-- Schreibgeschützten Ansichtsmodus aktivieren -->
+                <button
+                    type="button"
+                    id="ansichtmodus"
+                    class="btn btn-svg tooltip"
+                    aria-label="Ansichtsmodus"
+                >
+                    <img
+                        src="button/pencil-slash-svgrepo-com.svg"
+                        alt=""
+                        class="button-icon"
+                    >
+                    <span class="tooltiptext">Ansichtsmodus</span>
+                </button>
+
+                <!-- Generierten Python-Code ein- oder ausblenden -->
+                <button
+                    type="button"
+                    id="toggleCode"
+                    class="btn btn-svg tooltip"
+                    aria-label="Python-Code ein- oder ausblenden"
+                >
+                    <img
+                        src="button/code-svgrepo-com.svg"
+                        alt=""
+                        class="button-icon"
+                    >
+                    <span class="tooltiptext">Code ein/ausblenden</span>
+                </button>
+
             </div>
-          </div>
+        </header>
+
+
+        <!-- ==========================================
+             UML-Diagramm und Python-Code
+        =========================================== -->
+        <div class="panels-container" id="panelsContainer">
+
+            <!-- UML-Klassen werden dynamisch durch Python erzeugt -->
+            <div class="uml-diagram" id="umlDiagram"></div>
+
+            <!-- Anzeige des generierten Python-Codes -->
+            <div class="panel code-panel" id="codePanel">
+
+                <div class="panel-header">
+                    Python Code
+                </div>
+
+                <div class="panel-content">
+                    <div class="code-with-line-numbers">
+
+                        <!-- Hier fügt der Codegenerator den Python-Code ein -->
+                        <div
+                            class="code-container"
+                            id="codeContainer"
+                        ></div>
+
+                    </div>
+                </div>
+
+            </div>
         </div>
-      </div>
-    </div>
-    <!-- Modal für JSON Export/Import -->
-    <div class="modal-overlay" id="jsonModalOverlay" aria-hidden="true">
-      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="jsonModalTitle">
-        <div class="modal-header">
-          <div id="jsonModalTitle">JSON exportieren</div>
-           <!-- Modal schließen Button -->
-          <button class="btn btn-svg" id="jsonModalClose">×</button>
-        </div>
-        <div class="modal-body">
-          <!-- JSON Textarea -->
-          <textarea id="jsonModalTextarea" spellcheck="false"></textarea>
-        </div>
-        <div class="modal-actions">
-          <!-- Kopieren Button -->
-          <button id="jsonModalPrimary" class="btn">Kopieren</button>
-          <button id="jsonModalTertiary" class="btn btn-label">Als JSON herunterladen</button>
-          <button id="jsonModalSecondary" class="btn btn-svg">Schließen</button>
-        </div>
-      </div>
+
     </div>
 
-    <!-- Unsichtbares File Input für JSON Import -->
-    <input id="jsonFileInput" type="file" accept="application/json,.json" style="display: none;">
 
-    <!-- Drag & Drop Skript -->
+    <!-- ==========================================
+         Dialog für JSON-Import und -Export
+    =========================================== -->
+    <div
+        class="modal-overlay"
+        id="jsonModalOverlay"
+        aria-hidden="true"
+    >
+        <div
+            class="modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="jsonModalTitle"
+        >
+
+            <!-- Titel und Schließen-Button -->
+            <div class="modal-header">
+                <div id="jsonModalTitle">JSON exportieren</div>
+
+                <button
+                    type="button"
+                    class="btn btn-svg"
+                    id="jsonModalClose"
+                    aria-label="Dialog schließen"
+                >
+                    ×
+                </button>
+            </div>
+
+            <!-- Eingabe- und Ausgabefeld für JSON-Daten -->
+            <div class="modal-body">
+                <textarea
+                    id="jsonModalTextarea"
+                    aria-label="JSON-Daten"
+                    spellcheck="false"
+                ></textarea>
+            </div>
+
+            <!-- Buttons werden je nach Import oder Export angepasst -->
+            <div class="modal-actions">
+
+                <button
+                    type="button"
+                    id="jsonModalPrimary"
+                    class="btn"
+                >
+                    Kopieren
+                </button>
+
+                <button
+                    type="button"
+                    id="jsonModalTertiary"
+                    class="btn btn-label"
+                >
+                    Als JSON herunterladen
+                </button>
+
+                <button
+                    type="button"
+                    id="jsonModalSecondary"
+                    class="btn btn-svg"
+                >
+                    Schließen
+                </button>
+
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Unsichtbare Dateiauswahl für den JSON-Import -->
+    <input
+        type="file"
+        id="jsonFileInput"
+        accept="application/json,.json"
+        style="display: none;"
+    >
+
+
+    <!-- ==========================================
+         JavaScript und Python einbinden
+    =========================================== -->
+
+    <!-- Drag & Drop für das UML-Diagramm -->
     <script src="drag.js"></script>
-    
-     <!-- Python Script einbinden -->
-    <py-script src="main.py"></py-script>
 
-  </body>
+    <!-- Startet die Python-Anwendung mit der PyScript-Konfiguration -->
+    <py-script
+        src="main.py"
+        config="./pyscript.json"
+    ></py-script>
+
+</body>
 </html>
