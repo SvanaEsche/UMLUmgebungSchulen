@@ -2,6 +2,7 @@ from js import document, window, JSON, localStorage, navigator
 from pyodide.ffi import create_proxy
 import math
 import json
+import re
 
 # ===================================
 # UML-Datenmodell & globale Variablen
@@ -51,6 +52,13 @@ jsonModalTertiary = document.getElementById("jsonModalTertiary")
 jsonModalSecondary = document.getElementById("jsonModalSecondary")
 jsonModalClose = document.getElementById("jsonModalClose")
 jsonFileInput = document.getElementById("jsonFileInput")
+assignmentModalOverlay = document.getElementById("assignmentModalOverlay")
+assignmentTitleInput = document.getElementById("assignmentTitle")
+assignmentEditor = document.getElementById("assignmentEditor")
+assignmentTextColor = document.getElementById("assignmentTextColor")
+assignmentPanel = document.getElementById("assignmentsPanel")
+assignmentList = document.getElementById("assignmentList")
+assignmentSavedRange = None
 
 # Speicherung aller Event-Proxies
 event_proxies = []
@@ -1501,6 +1509,119 @@ def ansichtModus():
 # JSON-Export & Import (UI)
 # =========================
 
+def openAssignmentModal(event=None):
+    global assignmentSavedRange
+    assignmentTitleInput.value = ""
+    assignmentEditor.innerHTML = ""
+    assignmentSavedRange = None
+    assignmentModalOverlay.classList.add("active")
+    assignmentModalOverlay.setAttribute("aria-hidden", "false")
+    assignmentTitleInput.focus()
+
+def closeAssignmentModal(event=None):
+    assignmentModalOverlay.classList.remove("active")
+    assignmentModalOverlay.setAttribute("aria-hidden", "true")
+
+def formatAssignmentText(event=None):
+    command = event.currentTarget.getAttribute("data-format")
+    document.execCommand(command, False, None)
+    assignmentEditor.focus()
+
+def saveAssignmentSelection(event=None):
+    global assignmentSavedRange
+    selection = window.getSelection()
+    if selection.rangeCount and assignmentEditor.contains(selection.anchorNode):
+        assignmentSavedRange = selection.getRangeAt(0).cloneRange()
+
+def keepAssignmentSelection(event=None):
+    event.preventDefault()
+
+def colorAssignmentText(event=None):
+    if assignmentSavedRange:
+        selection = window.getSelection()
+        selection.removeAllRanges()
+        selection.addRange(assignmentSavedRange)
+    document.execCommand("foreColor", False, assignmentTextColor.value)
+    assignmentEditor.focus()
+
+def normalizeAssignmentColor(color):
+    if re.fullmatch(r"#[0-9a-fA-F]{6}", color or ""):
+        return color
+    rgb_match = re.fullmatch(r"rgb\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*\)", color or "")
+    if not rgb_match:
+        return None
+    values = [int(value) for value in rgb_match.groups()]
+    if any(value > 255 for value in values):
+        return None
+    return "#%02x%02x%02x" % tuple(values)
+
+def copySafeAssignmentNode(node):
+    if node.nodeType == 3:
+        return document.createTextNode(node.nodeValue)
+    if node.nodeType != 1:
+        return None
+
+    tag_name = node.tagName.lower()
+    allowed_tags = {
+        "b": "strong",
+        "strong": "strong",
+        "i": "em",
+        "em": "em",
+        "u": "u",
+        "br": "br",
+        "p": "p",
+        "div": "p",
+        "span": "span",
+        "font": "span",
+    }
+    output = document.createDocumentFragment()
+    safe_tag = allowed_tags.get(tag_name)
+    if safe_tag is None:
+        for index in range(node.childNodes.length):
+            safe_child = copySafeAssignmentNode(node.childNodes.item(index))
+            if safe_child:
+                output.appendChild(safe_child)
+        return output
+
+    element = document.createElement(safe_tag)
+    if tag_name in ("span", "font"):
+        color = node.style.color if tag_name == "span" else node.getAttribute("color")
+        safe_color = normalizeAssignmentColor(color)
+        if safe_color:
+            element.style.color = safe_color
+    for index in range(node.childNodes.length):
+        safe_child = copySafeAssignmentNode(node.childNodes.item(index))
+        if safe_child:
+            element.appendChild(safe_child)
+    output.appendChild(element)
+    return output
+
+def createAssignment(event=None):
+    title = assignmentTitleInput.value.strip()
+    if not title:
+        window.alert("Bitte einen Titel für die Aufgabe eingeben.")
+        assignmentTitleInput.focus()
+        return
+    if not assignmentEditor.textContent.strip():
+        window.alert("Bitte eine Aufgabenstellung eingeben.")
+        assignmentEditor.focus()
+        return
+
+    card = document.createElement("article")
+    card.className = "assignment-card"
+    heading = document.createElement("h3")
+    heading.textContent = title
+    body = document.createElement("div")
+    for index in range(assignmentEditor.childNodes.length):
+        safe_child = copySafeAssignmentNode(assignmentEditor.childNodes.item(index))
+        if safe_child:
+            body.appendChild(safe_child)
+    card.appendChild(heading)
+    card.appendChild(body)
+    assignmentList.appendChild(card)
+    assignmentPanel.hidden = False
+    closeAssignmentModal()
+
 # Öffnet den Export-Dialog
 def openExportModal(event=None):
     jsonModalTitle.textContent = "JSON exportieren"
@@ -1725,6 +1846,19 @@ def on_dom_content_loaded(event=None):
     add_listener(document.getElementById("toggleCode"), "click", toggleCodePanel)
     add_listener(document.getElementById("exportJson"), "click", openExportModal)
     add_listener(document.getElementById("importJson"), "click", openImportModal)
+    add_listener(document.getElementById("newAssignmentButton"), "click", openAssignmentModal)
+    add_listener(document.getElementById("assignmentModalClose"), "click", closeAssignmentModal)
+    add_listener(document.getElementById("assignmentModalCancel"), "click", closeAssignmentModal)
+    add_listener(document.getElementById("createAssignment"), "click", createAssignment)
+    add_listener(assignmentTextColor, "input", colorAssignmentText)
+    add_listener(document, "selectionchange", saveAssignmentSelection)
+    add_listener(assignmentEditor, "mouseup", saveAssignmentSelection)
+    add_listener(assignmentEditor, "keyup", saveAssignmentSelection)
+    format_buttons = document.querySelectorAll(".format-button")
+    for index in range(format_buttons.length):
+        button = format_buttons.item(index)
+        add_listener(button, "mousedown", keepAssignmentSelection)
+        add_listener(button, "click", formatAssignmentText)
     """changed by h4d1ny"""
     add_listener(window, "resize", resizeUmlClasses) 
 def init_handlers():

@@ -43,12 +43,13 @@
           
       .btn {
         background-color: #3498db;
-        color: white;
+        color: rgb(0, 0, 0);
         border: none;
         padding: 10px 10px;
         border-radius: 5px;
         cursor: pointer;
-        font-weight: 500;
+        font-style: bold;
+        font-weight: 1000;
         transition: all 0.3s ease;
         
       }
@@ -499,6 +500,97 @@
       gap: 10px;
       justify-content: flex-end;
       padding: 0 16px 16px;
+    }
+
+    .assignment-panel {
+      flex: 0 0 auto;
+      max-height: 220px;
+      overflow-y: auto;
+      padding: 16px 20px;
+      background: #ffffff;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .assignment-panel h2 {
+      margin-bottom: 10px;
+      color: #2c3e50;
+      font-size: 1.2rem;
+    }
+
+    .assignment-card + .assignment-card {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid #d0d6dc;
+    }
+
+    .assignment-card h3 {
+      margin-bottom: 6px;
+      font-size: 1rem;
+    }
+
+    .task-modal {
+      width: min(760px, 92vw);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .assignment-label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .assignment-title-input,
+    .assignment-editor {
+      width: 100%;
+      margin-bottom: 16px;
+      padding: 10px;
+      border: 1px solid #d0d6dc;
+      border-radius: 6px;
+      font: inherit;
+    }
+
+    .assignment-title-input {
+      min-height: 40px;
+    }
+
+    .formatting-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .format-button {
+      min-width: 36px;
+      padding: 6px 10px;
+    }
+
+    .color-picker-label {
+      margin-left: 8px;
+    }
+
+    .formatting-toolbar input[type="color"] {
+      width: 36px;
+      height: 32px;
+      padding: 2px;
+      border: 1px solid #d0d6dc;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .assignment-editor {
+      min-height: 180px;
+      max-height: 40vh;
+      overflow-y: auto;
+      background: #ffffff;
+    }
+
+    .assignment-editor:focus,
+    .assignment-title-input:focus {
+      outline: 2px solid #3498db;
+      outline-offset: 1px;
     }
 
     .add-btn:disabled {

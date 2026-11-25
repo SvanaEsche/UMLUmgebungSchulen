@@ -29,7 +29,12 @@
           <button id="bearbeitenModus" class="btn btn-svg tooltip"><img src ="button/pencil-svgrepo-com.svg" alt= "bearbeiten" class = "button-icon"><span class="tooltiptext">Bearbeitungsmodus</span></button>
           <button id="ansichtmodus" class="btn btn-svg tooltip"><img src ="button/pencil-slash-svgrepo-com.svg" alt= "ansicht" class = "button-icon"><span class="tooltiptext">Ansichtsmodus</span></button>
           <button id="toggleCode" class="btn btn-svg tooltip"><img src ="button/code-svgrepo-com.svg" alt= "PythoenCode" class = "button-icon"><span class="tooltiptext">Code ein/ausblenden</span></button>
+          <button id="newAssignmentButton" class="btn">neue Aufgabe</button>
         </div>
+      </div>
+      <div id="assignmentsPanel" class="assignment-panel" hidden>
+        <h2>Aufgabenstellung</h2>
+        <div id="assignmentList"></div>
       </div>
       <!-- Panels für UML Diagramm und Code -->
       <div class="panels-container" id ="panelsContainer">
@@ -43,6 +48,32 @@
               <div class="code-container" id="codeContainer"></div>
             </div>
           </div>
+        </div>
+      </div>
+    </div>
+    <!-- Modal zum Erstellen einer Aufgabenstellung -->
+    <div class="modal-overlay" id="assignmentModalOverlay" aria-hidden="true">
+      <div class="modal task-modal" role="dialog" aria-modal="true" aria-labelledby="assignmentModalTitle">
+        <div class="modal-header">
+          <div id="assignmentModalTitle">Neue Aufgabe erstellen</div>
+          <button class="btn btn-svg" id="assignmentModalClose" aria-label="Schließen">×</button>
+        </div>
+        <div class="modal-body">
+          <label class="assignment-label" for="assignmentTitle">Title:</label>
+          <input id="assignmentTitle" class="assignment-title-input" type="text" placeholder="Titel der Aufgabe">
+          <label class="assignment-label" for="assignmentEditor">Aufgabenstellung:</label>
+          <div class="formatting-toolbar" role="toolbar" aria-label="Textformatierung">
+            <button type="button" class="btn format-button" data-format="bold" aria-label="Fett"><strong>F</strong></button>
+            <button type="button" class="btn format-button" data-format="italic" aria-label="Kursiv"><em>K</em></button>
+            <button type="button" class="btn format-button" data-format="underline" aria-label="Unterstrichen"><u>U</u></button>
+            <label class="color-picker-label" for="assignmentTextColor">Textfarbe</label>
+            <input id="assignmentTextColor" type="color" value="#000000" aria-label="Textfarbe">
+          </div>
+          <div id="assignmentEditor" class="assignment-editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Aufgabenstellung"></div>
+        </div>
+        <div class="modal-actions">
+          <button id="createAssignment" class="btn">Aufgabe erstellen</button>
+          <button id="assignmentModalCancel" class="btn btn-label">Schließen</button>
         </div>
       </div>
     </div>
