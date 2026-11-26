@@ -1,4 +1,3 @@
-
 {
   "files": {
     "./app/__init__.py": "./app/__init__.py",
@@ -9,6 +8,8 @@
     "./app/code_generator.py": "./app/code_generator.py",
     "./app/json_io.py": "./app/json_io.py",
     "./app/drag_sort.py": "./app/drag_sort.py",
-    "./app/ui_events.py": "./app/ui_events.py"
+    "./app/ui_events.py": "./app/ui_events.py",
+    "./app/assignments.py": "./app/assignments.py",
+    "./app/history.py": "./app/history.py"
   }
 }

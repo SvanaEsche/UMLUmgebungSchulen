@@ -30,3 +30,7 @@ umlClasses = [
 # Nach einem JSON-Import werden die Zähler neu berechnet.
 nextAttributeId = 1
 nextMethodId = 2
+
+
+# Gemeinsamer Bearbeitungszustand: True = UML und Aufgabe bearbeitbar.
+bearbeitungAktiv = True

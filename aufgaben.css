@@ -1,0 +1,239 @@
+
+/**  NEU: Aufgabenstellung über dem UML-Diagramm */
+
+/* Linke Spalte: Aufgabenstellung und UML untereinander */
+.uml-left-column {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    min-width: 0;
+}
+
+/* Aufgabenstellung soll nur so hoch wie ihr Inhalt sein */
+.task-panel {
+    flex: 0 0 auto;
+    width: 100%;
+}
+
+/* Titel links, Bearbeiten-Button rechts */
+.task-panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+/* Bestehenden Button kompakter darstellen */
+.task-panel-header .btn {
+    padding: 7px 12px;
+}
+
+/* Aufgabentitel */
+.task-panel h2 {
+    font-size: 19px;
+    margin-bottom: 10px;
+}
+
+/* Längere Aufgabenbeschreibungen lesbar anzeigen */
+.task-panel p {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+
+
+/* NEU: Fenster zum Bearbeiten der Aufgabe */
+
+.task-dialog {
+    width: 600px;
+    max-width: 95%;
+    border: none;
+    border-radius: 10px;
+    padding: 0;
+}
+
+.task-dialog::backdrop {
+    background: rgba(0, 0, 0, 0.4);
+}
+
+/* Überschrift und Schließen-Button */
+.task-dialog-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.task-close {
+    background: transparent;
+    border: none;
+    color: white;
+    font-size: 24px;
+    cursor: pointer;
+}
+
+/* Eingabefelder untereinander */
+.task-dialog-body {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 20px;
+}
+
+.task-dialog-body input,
+.task-dialog-body textarea {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    font: inherit;
+}
+
+.task-dialog-body textarea {
+    resize: vertical;
+}
+
+/* Buttons unten rechts */
+.task-dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 0 20px 20px;
+}
+
+
+
+/* NEU: Werkzeugleiste für Aufgabenbeschreibung */
+.task-format-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+}
+
+/* Fett, Kursiv und Unterstreichen */
+.task-format-btn {
+    min-width: 34px;
+    height: 32px;
+    padding: 5px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    background: white;
+    color: #333;
+    cursor: pointer;
+}
+
+.task-format-btn:hover {
+    background: #f0f4f8;
+}
+
+/* Beschriftungen der Formatierung */
+.task-format-toolbar label {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 13px;
+}
+
+/* Kleine Farbauswahl statt eines breiten Eingabefeldes */
+.task-dialog-body input.task-format-color {
+    width: 34px;
+    height: 30px;
+    padding: 2px;
+    border: 1px solid #ccc;
+    cursor: pointer;
+}
+
+/* NEU: Formatierbarer Textbereich */
+.task-description-editor {
+    width: 100%;
+    min-height: 150px;
+    max-height: 45vh;
+    overflow-y: auto;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    background: white;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+/* Eingabe sichtbar hervorheben */
+.task-description-editor:focus {
+    outline: 2px solid #3498db;
+    outline-offset: 1px;
+}
+
+/* Platzhalter, solange keine Beschreibung eingegeben wurde */
+.task-description-editor:empty::before {
+    content: attr(data-placeholder);
+    color: #888;
+    pointer-events: none;
+}
+
+/* Formatierung auch im Aufgabenbereich anzeigen */
+#taskDescription {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+
+
+/* ==========================================
+   GEÄNDERT: Aufgabenfenster zentrieren
+========================================== */
+
+dialog.task-dialog[open] {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    margin: 0;
+
+    width: 600px;
+    max-width: calc(100vw - 32px);
+    max-height: calc(100vh - 32px);
+    overflow-y: auto;
+    box-sizing: border-box;
+}
+
+/* GEÄNDERT: Farbauswahl als kleiner Kreis */
+
+#taskTextColor {
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    padding: 0;
+    border: 1px solid #999;
+    border-radius: 50%;
+    background: transparent;
+    cursor: pointer;
+    overflow: hidden;
+}
+
+/* Chrome und Edge */
+#taskTextColor::-webkit-color-swatch-wrapper {
+    padding: 0;
+}
+
+#taskTextColor::-webkit-color-swatch {
+    border: none;
+    border-radius: 50%;
+}
+
+/* Firefox */
+#taskTextColor::-moz-color-swatch {
+    border: none;
+    border-radius: 50%;
+}
+
+
+
+
+
+#editTaskBtn {
+    background-color: #145178;
+}

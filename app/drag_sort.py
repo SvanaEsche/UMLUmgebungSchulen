@@ -4,7 +4,7 @@ from js import document
 from app.state import umlClasses
 from app.uml_model import is_constructor_method
 
-
+from app import history
 # ==========================================
 # Drag & Drop für Attribute und Methoden
 # ==========================================
@@ -319,6 +319,7 @@ def handle_sort_list_drop(event):
     event.preventDefault()
 
     source_item_id = current_sort_drag["item_id"]
+    vorher = history.zustand_merken()
     target_item = get_closest_sortable_item(event.target)
     moved = False
 
@@ -358,7 +359,9 @@ def handle_sort_list_drop(event):
 
     clear_sort_drop_markers()
     reset_sort_drag_state()
+    # Neue Reihenfolge merken und Anzeige aktualisieren.
+    if moved:
+        history.aenderung_speichern(vorher)
 
-    # UML-Diagramm und Python-Code nach einer Änderung aktualisieren
-    if moved and after_sort_callback is not None:
-        after_sort_callback()
+        if after_sort_callback is not None:
+            after_sort_callback()

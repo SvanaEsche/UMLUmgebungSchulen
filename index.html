@@ -20,6 +20,8 @@
 
     <!-- Eigenes Design der Anwendung -->
     <link rel="stylesheet" href="styles.css">
+    <!-- Gestaltung der Aufgabenstellung -->
+    <link rel="stylesheet" href="aufgaben.css">
 </head>
 
 <body>
@@ -35,19 +37,25 @@
             <div class="controls">
 
                 <!-- Position des UML-Diagramms zurücksetzen -->
+
+                <!-- Letzte Bearbeitung rückgängig machen -->
                 <button
                     type="button"
-                    id="resetSvg"
+                    id="undoBtn"
                     class="btn btn-svg tooltip"
-                    aria-label="Position zurücksetzen"
+                    aria-label="Letzte Bearbeitung rückgängig machen"
+                    title="Rückgängig"
+                    disabled
                 >
                     <img
                         src="button/reset-svgrepo-com.svg"
                         alt=""
                         class="button-icon"
                     >
-                    <span class="tooltiptext">Position zurücksetzen</span>
+                    <span class="tooltiptext">Rückgängig</span>
                 </button>
+
+
 
                 <!-- UML-Modell als JSON exportieren -->
                 <button
@@ -79,34 +87,24 @@
                     <span class="tooltiptext">JSON importieren</span>
                 </button>
 
-                <!-- Bearbeitungsmodus aktivieren -->
+                <!-- Ein gemeinsamer Button für Bearbeiten und Sperren -->
                 <button
                     type="button"
-                    id="bearbeitenModus"
+                    id="editModeBtn"
                     class="btn btn-svg tooltip"
-                    aria-label="Bearbeitungsmodus"
+                    aria-label="Bearbeitung sperren"
+                    aria-pressed="true"
+                    title="Bearbeitung sperren"
                 >
                     <img
                         src="button/pencil-svgrepo-com.svg"
                         alt=""
                         class="button-icon"
+                        id="editModeIcon"
                     >
-                    <span class="tooltiptext">Bearbeitungsmodus</span>
-                </button>
-
-                <!-- Schreibgeschützten Ansichtsmodus aktivieren -->
-                <button
-                    type="button"
-                    id="ansichtmodus"
-                    class="btn btn-svg tooltip"
-                    aria-label="Ansichtsmodus"
-                >
-                    <img
-                        src="button/pencil-slash-svgrepo-com.svg"
-                        alt=""
-                        class="button-icon"
-                    >
-                    <span class="tooltiptext">Ansichtsmodus</span>
+                    <span class="tooltiptext" id="editModeTooltip">
+                        Bearbeitung sperren
+                    </span>
                 </button>
 
                 <!-- Generierten Python-Code ein- oder ausblenden -->
@@ -133,8 +131,26 @@
         =========================================== -->
         <div class="panels-container" id="panelsContainer">
 
-            <!-- UML-Klassen werden dynamisch durch Python erzeugt -->
-            <div class="uml-diagram" id="umlDiagram"></div>
+            <!-- Aufgabenstellung und UML-Diagramm bilden die linke Spalte. -->
+            <div class="uml-left-column">
+
+                <section class="panel task-panel">
+                    <div class="panel-header task-panel-header">
+                        <span>Aufgabenstellung</span>
+                        <!-- Ein Button zum Schreiben und Ändern der Aufgabe. -->
+                        <button type="button" id="editTaskBtn" class="btn">
+                            ✎ Aufgabe schreiben
+                        </button>
+                    </div>
+                    <div class="panel-content">
+                        <h2 id="taskTitle">Aufgabe: Auto</h2>
+                        <div id="taskDescription">Erstelle eine Klasse Auto mit den Attributen farbe und geschwindigkeit.</div>
+                    </div>
+                </section>
+
+                <!-- Die vorhandene UML-Modellierung bleibt unverändert. -->
+                <div class="uml-diagram" id="umlDiagram"></div>
+            </div>
 
             <!-- Anzeige des generierten Python-Codes -->
             <div class="panel code-panel" id="codePanel">
@@ -240,12 +256,128 @@
     >
 
 
+    <!-- NEU: Fenster zum Bearbeiten der Aufgabenstellung -->
+        <dialog id="taskDialog" class="task-dialog">
+    
+            <form id="taskForm">
+    
+                <div class="panel-header task-dialog-header">
+                    <span id="taskDialogTitle">
+                        Aufgabenstellung bearbeiten
+                    </span>
+    
+                    <button
+                        type="button"
+                        id="closeTaskBtn"
+                        class="task-close"
+                    >
+                        ×
+                    </button>
+                </div>
+    
+                <div class="task-dialog-body">
+    
+                    <label for="taskTitleInput">
+                        Titel der Aufgabe
+                    </label>
+    
+                    <input
+                        type="text"
+                        id="taskTitleInput"
+                        required
+                    >
+    
+    
+                    <!-- GEÄNDERT: Formatierbare Aufgabenbeschreibung -->
+                    <label for="taskDescriptionEditor">
+                        Aufgabenbeschreibung
+                    </label>
+    
+                    <!-- NEU: Werkzeugleiste für Textformatierung -->
+                    <div class="task-format-toolbar"
+                        role="toolbar"
+                        aria-label="Text formatieren">
+    
+                        <!-- Fett -->
+                        <button type="button"
+                                class="task-format-btn"
+                                data-command="bold"
+                                title="Fett">
+                            <strong>B</strong>
+                        </button>
+    
+                        <!-- Kursiv / schräg -->
+                        <button type="button"
+                                class="task-format-btn"
+                                data-command="italic"
+                                title="Kursiv">
+                            <em>I</em>
+                        </button>
+    
+                        <!-- Unterstreichen -->
+                        <button type="button"
+                                class="task-format-btn"
+                                data-command="underline"
+                                title="Unterstreichen">
+                            <u>U</u>
+                        </button>
+    
+                        <!-- GEÄNDERT: Kleiner Farbkreis öffnet die Farbauswahl -->
+                        <input
+                            type="color"
+                            id="taskTextColor"
+                            value="#000000"
+                            title="Textfarbe wählen"
+                            aria-label="Textfarbe wählen"
+                        >
+    
+                    </div>
+    
+                    <!-- GEÄNDERT: Statt textarea ein formatierbarer Bereich -->
+                    <div id="taskDescriptionEditor"
+                        class="task-description-editor"
+                        contenteditable="true"
+                        role="textbox"
+                        aria-multiline="true"
+                        aria-label="Aufgabenbeschreibung"
+                        data-placeholder="Beschreibe hier die Aufgabe."
+                        spellcheck="true">
+                    </div>
+    
+                </div>
+    
+                <div class="task-dialog-actions">
+    
+                    <button
+                        type="button"
+                        id="cancelTaskBtn"
+                        class="btn"
+                    >
+                        Abbrechen
+                    </button>
+    
+                    <button
+                        type="submit"
+                        class="btn"
+                    >
+                        Speichern
+                    </button>
+    
+                </div>
+    
+            </form>
+    
+        </dialog>
+
+
     <!-- ==========================================
          JavaScript und Python einbinden
     =========================================== -->
 
     <!-- Drag & Drop für das UML-Diagramm -->
     <script src="drag.js"></script>
+    <!-- Browserfunktionen des Aufgaben-Texteditors -->
+    <script src="aufgaben.js"></script>
 
     <!-- Startet die Python-Anwendung mit der PyScript-Konfiguration -->
     <py-script

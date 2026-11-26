@@ -5,7 +5,7 @@ import math
 from js import document, window, navigator, localStorage
 from pyodide.ffi import create_proxy
 
-from app import state
+from app import state, history
 from app.uml_model import sync_constructor_method
 
 
@@ -368,13 +368,26 @@ def importJsonState(event=None):
         data = json.loads(raw)
 
         # Bestehende Liste aktualisieren, damit alle Module dieselben Daten nutzen
-        state.umlClasses[:] = normalizeImportedClasses(data)
+       
+
+
+
+               # Importdaten zuerst überprüfen und vorbereiten.
+        importierte_klassen = normalizeImportedClasses(data)
+
+        # Vorhandenes Modell vor dem Import sichern.
+        vorher = history.zustand_merken()
+
+        # Neues Modell übernehmen.
+        state.umlClasses[:] = importierte_klassen
 
         # Konstruktoren synchronisieren und ID-Zähler aktualisieren
         for umlClass in state.umlClasses:
             sync_constructor_method(umlClass)
 
         updateNextIdsFromState()
+                # Den Import als rückgängig machbare Änderung speichern.
+        history.aenderung_speichern(vorher)
 
         # UML-Diagramm und Python-Code über den Callback aktualisieren
         if after_import_callback is not None:

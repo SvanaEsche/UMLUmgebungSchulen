@@ -32,13 +32,17 @@ from app.json_io import (
 )
 
 from app.drag_sort import configure_drag_sort
+# Verwaltung der vorherigen Bearbeitungszustände.
+from app import history
+
+# Aufgabenverwaltung von Python steuern.
+from app.assignments import configure_assignment_handlers
 
 from app.ui_events import (
     add_listener,
     toggleCodePanel,
     configure_uml_handlers,
-    modusWechselnNachAnsicht,
-    modusWechselnNachBearbeiten,
+    toggleBearbeitung,
     handle_getter_click,
     handle_setter_click,
 )
@@ -50,13 +54,22 @@ from app.ui_events import (
 
 # Aktualisiert den Klassennamen und passt die Darstellung an
 def updateClassName(classId, newName):
+    # Zustand vor der Namensänderung merken.
+    vorher = history.zustand_merken()
+
     if updateClassNameInModel(classId, newName):
+        history.aenderung_speichern(
+            vorher,
+            f"klassenname:{classId}"
+        )
         generateCode()
         resizeUmlClasses()
 
 
 # Aktualisiert ein Attribut und die davon abhängigen Methoden
 def updateAttribute(classId, attrId, field, value):
+     # Zustand vor der Änderung des Attributs merken.
+    vorher = history.zustand_merken()
     umlClass = updateAttributeInModel(
         classId,
         attrId,
@@ -65,6 +78,10 @@ def updateAttribute(classId, attrId, field, value):
     )
 
     if umlClass is not None:
+        history.aenderung_speichern(
+            vorher,
+            f"attribut:{classId}:{attrId}:{field}"
+        )
         refresh_inputs(umlClass)
         refresh_constructor_inputs(umlClass)
         updateGetterSetterButtons()
@@ -74,6 +91,7 @@ def updateAttribute(classId, attrId, field, value):
 
 # Aktualisiert eine Methode und zeichnet bei Bedarf das Diagramm neu
 def updateMethod(classId, methodId, field, value):
+    vorher = history.zustand_merken()
     result = updateMethodInModel(
         classId,
         methodId,
@@ -83,6 +101,11 @@ def updateMethod(classId, methodId, field, value):
 
     if result is None:
         return
+    
+    history.aenderung_speichern(
+        vorher,
+        f"methode:{classId}:{methodId}:{field}"
+    )
 
     if result["method_changed"]:
         renderUmlDiagram()
@@ -100,13 +123,17 @@ def updateMethod(classId, methodId, field, value):
 
 # Fügt ein neues Attribut hinzu und aktualisiert das UML-Diagramm
 def addAttribute(classId):
+    vorher = history.zustand_merken()
     if addAttributeInModel(classId):
+        history.aenderung_speichern(vorher)
         renderUmlDiagram()
 
 
 # Fügt eine neue Methode hinzu und aktualisiert die Darstellung
 def addMethod(classId):
+    vorher = history.zustand_merken()
     if addMethodInModel(classId):
+        history.aenderung_speichern(vorher)
         updateGetterSetterButtons()
         renderUmlDiagram()
 
@@ -117,7 +144,9 @@ def addMethod(classId):
 
 # Entfernt ein Attribut und aktualisiert Diagramm und Python-Code
 def removeAttribute(classId, attrId):
+    vorher = history.zustand_merken()
     if removeAttributeInModel(classId, attrId):
+        history.aenderung_speichern(vorher)
         updateGetterSetterButtons()
         renderUmlDiagram()
         generateCode()
@@ -125,7 +154,9 @@ def removeAttribute(classId, attrId):
 
 # Entfernt eine Methode und aktualisiert Diagramm und Python-Code
 def removeMethod(classId, methodId):
+    vorher = history.zustand_merken()
     if removeMethodInModel(classId, methodId):
+        history.aenderung_speichern(vorher)
         updateGetterSetterButtons()
         renderUmlDiagram()
         generateCode()
@@ -178,17 +209,22 @@ def on_dom_content_loaded(event=None):
     generateCode()
     updateGetterSetterButtons()
 
-    # Zwischen Ansichtsmodus und Bearbeitungsmodus wechseln
-    add_listener(
-        document.getElementById("ansichtmodus"),
-        "click",
-        modusWechselnNachAnsicht,
-    )
+    # Aufgabenfenster über die zentrale Python-Aufgabenverwaltung anbinden.
+    configure_assignment_handlers()
+    # Rückgängig-Button mit dem Bearbeitungsverlauf verbinden.
+    history.button_aktualisieren()
 
     add_listener(
-        document.getElementById("bearbeitenModus"),
+        document.getElementById("undoBtn"),
         "click",
-        modusWechselnNachBearbeiten,
+        history.rueckgaengig,
+    )
+
+    # Gemeinsamer Button für Bearbeiten und Sperren
+    add_listener(
+        document.getElementById("editModeBtn"),
+        "click",
+        toggleBearbeitung,
     )
 
     # Generierten Python-Code ein- oder ausblenden

@@ -3,6 +3,7 @@ from js import document
 from pyodide.ffi import create_proxy
 
 from app.state import umlClasses
+from app import state, history
 from app.uml_model import setAccessModifier
 from app.code_generator import generateCode
 
@@ -64,6 +65,8 @@ def set_onclick(element, handler):
 
 # Ändert den Zugriffstyp eines Attributs oder einer Methode
 def changeAccessModifier(event):
+        # Zustand vor der Änderung der Zugriffsrechte merken.
+    vorher = history.zustand_merken()
     target = event.target
     accessType = target.dataset.access
     classId = int(target.dataset.classId)
@@ -95,6 +98,7 @@ def changeAccessModifier(event):
 
     # Gewählten Button markieren und Python-Code aktualisieren
     target.classList.add("selected")
+    history.aenderung_speichern(vorher)
     generateCode()
 
 
@@ -277,7 +281,8 @@ def addEventListeners():
 # Aktiviert den schreibgeschützten Ansichtsmodus
 def modusWechselnNachAnsicht(event=None):
     umlPanel = document.getElementById("umlDiagram")
-    umlPanel.classList.add("collapsed")
+    # Das UML-Diagramm bleibt auch im Ansichtsmodus sichtbar.
+    umlPanel.classList.remove("collapsed")
 
     # UML-Diagramm ohne Bearbeitungsfelder anzeigen
     uml_callbacks["show_readonly"]()
@@ -290,6 +295,51 @@ def modusWechselnNachBearbeiten(event=None):
 
     # UML-Diagramm mit Eingabefeldern und Buttons neu zeichnen
     uml_callbacks["show_editable"]()
+
+
+# ==========================================
+# Gemeinsamer Bearbeiten/Sperren-Button
+# ==========================================
+
+
+def toggleBearbeitung(event=None):
+    """Schaltet UML-Diagramm und Aufgabenbutton zwischen Bearbeiten und Sperren um.
+
+    Parameter:
+        event: Optionales Browser-Klickereignis; wird nicht ausgewertet.
+
+    Rückgabe:
+        None. Ändert die Darstellung, die Zugänglichkeit und den zentralen
+        Bearbeitungszustand in app.state.
+    """
+    state.bearbeitungAktiv = not state.bearbeitungAktiv
+
+    uml_panel = document.getElementById("umlDiagram")
+    button = document.getElementById("editModeBtn")
+    icon = document.getElementById("editModeIcon")
+    tooltip = document.getElementById("editModeTooltip")
+
+    if state.bearbeitungAktiv:
+        modusWechselnNachBearbeiten()
+        uml_panel.style.pointerEvents = "auto"
+        icon.src = "button/pencil-svgrepo-com.svg"
+        beschreibung = "Bearbeitung sperren"
+    else:
+        modusWechselnNachAnsicht()
+        uml_panel.style.pointerEvents = "none"
+        icon.src = "button/pencil-slash-svgrepo-com.svg"
+        beschreibung = "Bearbeitung freigeben"
+
+    button.setAttribute("aria-label", beschreibung)
+    button.setAttribute(
+        "aria-pressed",
+        "true" if state.bearbeitungAktiv else "false"
+    )
+    button.title = beschreibung
+    tooltip.textContent = beschreibung
+
+    # Die Aufgabenstellung wird mit demselben Stift gesperrt/freigegeben.
+    document.getElementById("editTaskBtn").disabled = not state.bearbeitungAktiv
 
 
 # ==========================================
@@ -327,7 +377,8 @@ def handle_getter_click(event):
 
             if existing["has_getter"]:
                 return
-
+                        # Zustand vor dem Erstellen des Getters merken.
+            vorher = history.zustand_merken()
             add_getter_method(
                 umlClass,
                 attr_name,
@@ -335,6 +386,7 @@ def handle_getter_click(event):
             )
 
             attribute["has_getter"] = True
+            history.aenderung_speichern(vorher)
 
             # UML-Diagramm und generierten Python-Code aktualisieren
             uml_callbacks["show_editable"]()
@@ -370,10 +422,12 @@ def handle_setter_click(event):
                 umlClass,
                 attr_name
             )
-
+                        # Zustand vor dem Erstellen des Setters merken.
+            vorher = history.zustand_merken()
             if existing["has_setter"]:
                 return
-
+                        # Zustand vor dem Erstellen des Setters merken.
+            vorher = history.zustand_merken()
             add_setter_method(
                 umlClass,
                 attr_name,
@@ -381,6 +435,7 @@ def handle_setter_click(event):
             )
 
             attribute["has_setter"] = True
+            history.aenderung_speichern(vorher)
 
             # UML-Diagramm und generierten Python-Code aktualisieren
             uml_callbacks["show_editable"]()
