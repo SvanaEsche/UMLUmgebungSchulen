@@ -1,0 +1,2 @@
+# Tools for running the tests (not needed for the app itself)
+pytest==9.2.0

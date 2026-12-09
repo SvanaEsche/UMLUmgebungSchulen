@@ -40,6 +40,8 @@ def zustand_merken():
         "attribut_id": state.nextAttributeId,
         "methoden_id": state.nextMethodId,
         "aufgabe": deepcopy(current_task),
+        "code": state.pythonCode,
+        "code_manuell": state.codeManuellBearbeitet,
     }
 
 
@@ -130,6 +132,11 @@ def rueckgaengig(event=None):
     state.nextAttributeId = vorher["attribut_id"]
     state.nextMethodId = vorher["methoden_id"]
 
+    # Vorherigen Stand des Codefelds wiederherstellen.
+    # code_wiederherstellen() zeigt ihn weiter unten an.
+    state.pythonCode = vorher.get("code", "")
+    state.codeManuellBearbeitet = vorher.get("code_manuell", False)
+
     # Vorherige Aufgabenstellung wiederherstellen.
     from app.assignments import current_task
 
@@ -150,7 +157,9 @@ def rueckgaengig(event=None):
         updateGetterSetterButtons,
     )
 
-    from app.code_generator import generateCode
+    # Nicht generateCode(): das würde wiederhergestellten
+    # manuellen Code sofort wieder verwerfen.
+    from app.code_editor import code_wiederherstellen
 
     if state.bearbeitungAktiv:
         renderUmlDiagram()
@@ -158,7 +167,7 @@ def rueckgaengig(event=None):
         ansichtModus()
 
     updateGetterSetterButtons()
-    generateCode()
+    code_wiederherstellen()
 
     # Button nach dem Rückgängigmachen aktualisieren.
     button_aktualisieren()

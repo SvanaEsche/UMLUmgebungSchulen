@@ -496,6 +496,118 @@ body {
     content: counter(line-number);
 }
 
+/* ---------- Bearbeitbares Codefeld ---------- */
+
+/*
+   Höhe des Code-Panels:
+   - mindestens so hoch wie die 4 Standardzeilen,
+   - wächst mit jeder weiteren Zeile mit,
+   - ab der Maximalhöhe scrollt der Codebereich.
+   Maximalhöhe hier anpassen.
+*/
+.panel.code-panel {
+    --code-panel-max-hoehe: 50vh;
+
+    height: auto;
+    min-height: 0;
+    max-height: var(--code-panel-max-hoehe);
+    align-self: start;
+}
+
+/* Inhalt passt sich dem Code an; gescrollt wird nur im Codebereich */
+.code-panel .panel-content {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.code-panel .code-with-line-numbers {
+    flex: 1 1 auto;
+    height: auto;
+
+    /* 4 Zeilen à 1.5em plus Innenabstand oben und unten (2 × 15px) */
+    min-height: calc(4 * 1.5em + 30px);
+}
+
+/* Kopfzeile mit Titel und „Zurücksetzen“-Button */
+.code-panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+/* Icon-Button soll die Kopfzeile beim Einblenden nicht vergrößern */
+.code-panel-header .btn {
+    margin: -10px 0;
+}
+
+/* Tooltip rechtsbündig, sonst schneidet der Panelrand ihn ab */
+.code-panel-header .tooltip .tooltiptext {
+    left: auto;
+    right: 0;
+    margin-left: 0;
+}
+
+.code-panel [hidden] {
+    display: none !important;
+}
+
+/* Anzeige und Textfeld liegen exakt übereinander */
+.code-editor-stack {
+    position: relative;
+    display: inline-block;
+    min-width: 100%;
+    vertical-align: top;
+}
+
+/* Keine automatischen Umbrüche, damit Anzeige und Textfeld gleich bleiben */
+.code-editor-stack .code-line {
+    white-space: pre;
+}
+
+/* Durchsichtiges Textfeld: sichtbar sind nur Cursor und Markierung */
+.code-editor {
+    position: absolute;
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 15px 0;
+
+    border: none;
+    outline: none;
+    resize: none;
+    overflow: hidden;
+
+    background: transparent;
+    color: transparent;
+    caret-color: #1f2937;
+
+    font: inherit;
+    line-height: 1.5;
+    white-space: pre;
+    tab-size: 4;
+}
+
+.code-editor::selection {
+    background-color: rgba(52, 152, 219, 0.3);
+}
+
+/* Rahmen zeigt, dass im Code getippt wird */
+.code-with-line-numbers:focus-within {
+    box-shadow: inset 0 0 0 2px rgba(52, 152, 219, 0.5);
+}
+
+/* Gesperrt: kein Textcursor */
+.code-editor[readonly] {
+    cursor: default;
+    caret-color: transparent;
+}
+
 /* Python-Schlüsselwörter, z. B. class, def und return */
 .code-keyword {
     color: #0d6efd;

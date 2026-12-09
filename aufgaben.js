@@ -281,8 +281,7 @@
 
             // Python aktualisiert die Aufgabenanzeige.
             render(title, html) {
-                titleView.textContent =
-                    "Aufgabe: " + title;
+                titleView.textContent = title;
 
                 descriptionView.innerHTML = clean(html);
             },

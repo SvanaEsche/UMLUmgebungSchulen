@@ -386,7 +386,8 @@ def importJsonState(event=None):
             sync_constructor_method(umlClass)
 
         updateNextIdsFromState()
-                # Den Import als rückgängig machbare Änderung speichern.
+
+        # Den Import als rückgängig machbare Änderung speichern.
         history.aenderung_speichern(vorher)
 
         # UML-Diagramm und Python-Code über den Callback aktualisieren

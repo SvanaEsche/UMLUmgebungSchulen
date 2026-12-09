@@ -32,6 +32,8 @@ from app.json_io import (
 )
 
 from app.drag_sort import configure_drag_sort
+# Bearbeitbares Python-Codefeld.
+from app.code_editor import configure_code_editor
 # Verwaltung der vorherigen Bearbeitungszustände.
 from app import history
 
@@ -203,6 +205,7 @@ def on_dom_content_loaded(event=None):
     configure_json_io(refreshAfterJsonImport)
     configure_drag_sort(refreshAfterSort)
     configure_uml_view(updateGetterSetterButtons)
+    configure_code_editor()
 
     # UML-Diagramm und generierten Python-Code erstmals anzeigen
     renderUmlDiagram()

@@ -34,3 +34,15 @@ nextMethodId = 2
 
 # Gemeinsamer Bearbeitungszustand: True = UML und Aufgabe bearbeitbar.
 bearbeitungAktiv = True
+
+
+# ==========================================
+# Python-Codefeld
+# ==========================================
+
+# Aktueller Text im Python-Codefeld.
+pythonCode = ""
+
+# True, sobald der Code von Hand geändert wurde.
+# Dann überschreiben UML-Änderungen den Code nicht mehr.
+codeManuellBearbeitet = False

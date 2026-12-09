@@ -19,9 +19,10 @@
     ></script>
 
     <!-- Eigenes Design der Anwendung -->
-    <link rel="stylesheet" href="styles.css">
+    <!-- ?v=… bei CSS-Änderungen erhöhen, damit der Browser keine alte Datei aus dem Cache nutzt -->
+    <link rel="stylesheet" href="styles.css?v=2">
     <!-- Gestaltung der Aufgabenstellung -->
-    <link rel="stylesheet" href="aufgaben.css">
+    <link rel="stylesheet" href="aufgaben.css?v=2">
 </head>
 
 <body>
@@ -143,8 +144,8 @@
                         </button>
                     </div>
                     <div class="panel-content">
-                        <h2 id="taskTitle">Aufgabe: Auto</h2>
-                        <div id="taskDescription">Erstelle eine Klasse Auto mit den Attributen farbe und geschwindigkeit.</div>
+                        <h2 id="taskTitle">Title</h2>
+                        <div id="taskDescription">Description</div>
                     </div>
                 </section>
 
@@ -155,19 +156,50 @@
             <!-- Anzeige des generierten Python-Codes -->
             <div class="panel code-panel" id="codePanel">
 
-                <div class="panel-header">
-                    Python Code
+                <div class="panel-header code-panel-header">
+                    <span>Python Code</span>
+
+                    <!-- Ersetzt manuell geänderten Code durch den aus dem UML-Diagramm -->
+                    <!-- Zurücksetzen: erscheint nur, wenn der Code von Hand geändert wurde -->
+                    <button
+                        type="button"
+                        id="regenerateCodeBtn"
+                        class="btn btn-svg tooltip"
+                        aria-label="Code zurücksetzen"
+                        hidden
+                    >
+                        <img
+                            src="button/regenerate.svg"
+                            alt=""
+                            class="button-icon"
+                        >
+                        <span class="tooltiptext">Zurücksetzen</span>
+                    </button>
                 </div>
 
                 <div class="panel-content">
                     <div class="code-with-line-numbers">
+                        <div class="code-editor-stack">
 
-                        <!-- Hier fügt der Codegenerator den Python-Code ein -->
-                        <div
-                            class="code-container"
-                            id="codeContainer"
-                        ></div>
+                            <!-- Farbige Anzeige mit Zeilennummern (app/code_editor.py) -->
+                            <div
+                                class="code-container"
+                                id="codeContainer"
+                                aria-hidden="true"
+                            ></div>
 
+                            <!-- Durchsichtiges Eingabefeld über der Anzeige -->
+                            <textarea
+                                id="codeEditor"
+                                class="code-editor"
+                                aria-label="Python-Code bearbeiten"
+                                spellcheck="false"
+                                autocomplete="off"
+                                autocapitalize="off"
+                                wrap="off"
+                            ></textarea>
+
+                        </div>
                     </div>
                 </div>
 
@@ -375,6 +407,7 @@
     =========================================== -->
 
     <!-- Drag & Drop für das UML-Diagramm -->
+    <!-- ?v=… bei Änderungen erhöhen, damit der Browser keine alte Datei aus dem Cache nutzt -->
     <script src="drag.js"></script>
     <!-- Browserfunktionen des Aufgaben-Texteditors -->
     <script src="aufgaben.js"></script>

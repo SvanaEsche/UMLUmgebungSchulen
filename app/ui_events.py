@@ -341,6 +341,11 @@ def toggleBearbeitung(event=None):
     # Die Aufgabenstellung wird mit demselben Stift gesperrt/freigegeben.
     document.getElementById("editTaskBtn").disabled = not state.bearbeitungAktiv
 
+    # Das Python-Codefeld ebenfalls sperren/freigeben.
+    # Später Import, weil code_editor selbst dieses Modul importiert.
+    from app.code_editor import bearbeitung_setzen
+    bearbeitung_setzen(state.bearbeitungAktiv)
+
 
 # ==========================================
 # Getter- und Setter-Buttons
